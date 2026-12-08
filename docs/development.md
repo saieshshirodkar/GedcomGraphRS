@@ -15,7 +15,15 @@ forge fmt --check
 
 All checks must pass. `.cargo/config.toml` sets `build.warnings = "deny"`, so any warning fails the build without extra command line flags. `clippy.toml` allows `unwrap` and `expect` in tests only. If Forge pins a toolchain without clippy, install the component for that toolchain, for example `rustup component add clippy --toolchain 1.100.1`. Warnings get fixed at the cause, never silenced with `allow`.
 
-`forge test --fast` runs 298 tests, each in its own process. The suite covers unit tests inside `src`, synthetic family builders in `tests/`, and full runs over `example.ged` and `demo.ged`. `tests/common/mod.rs` holds a helper test that is compiled into every integration binary, which is why the run count is higher than the number of `#[test]` attributes.
+`forge test --fast` runs each test in its own process. Unit tests sit inside `src`; integration tests in `tests/` cover the public API, the CLI binary, and deterministic property sweeps. `tests/common/mod.rs` holds a helper test that is compiled into every integration binary, which is why the run count is higher than the number of `#[test]` attributes.
+
+`tests/property_sweeps.rs` uses a fixed seed linear congruential generator, so a failure can be reproduced from its seed. It feeds random GEDCOM text, random family trees, and random font bytes through the full pipeline and checks that layout stays finite and rendering is idempotent. `tests/cli.rs` exercises the binary through its process boundary: text summary, SVG output, unknown ids, empty files, bad scale, and rejected extensions.
+
+## Panic policy
+
+Production code avoids panicking indexing, string slicing, `unwrap`, `expect`, and explicit `panic!`. The strict lints `indexing_slicing`, `string_slice`, `get_unwrap`, `unwrap_used`, `expect_used`, and `panic` are denied through `build.warnings = "deny"`. `clippy.toml` relaxes the unwrap, expect, panic, and indexing lints inside tests only.
+
+`arithmetic_side_effects` is deliberately not enabled. It flags every integer operator, including bounded counters and index math that cannot overflow here, and the resulting noise pushes contributors toward blanket exceptions. Integer conversions at input boundaries use `try_from`, year estimation uses `i64`, and map lookups use `get`. See the [Clippy lint documentation](https://clippy.rust-lang.org/stable/index.html) and [Rust API guidelines on dependability](https://rust-lang.github.io/api-guidelines/dependability.html).
 
 ## Coverage
 
