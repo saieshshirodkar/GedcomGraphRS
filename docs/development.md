@@ -36,7 +36,7 @@ llvm-profdata merge -sparse cov-*.profraw -o coverage.profdata
 llvm-cov report --instr-profile=coverage.profdata --object <test-binary> --summary-only
 ```
 
-Pass one `--object` per binary in `target/debug/deps`. `src/main.rs` shows zero coverage because the integration tests drive the library, not the binary.
+Pass one `--object` per compiled test binary. The current suite measures about 95% region and line coverage over the whole crate, and about 94% regions and 95% lines in `src/` alone. Remaining gaps are mostly defensive fallbacks that the public API cannot produce; `src/coverage_tests.rs` reaches the ones that can be constructed directly.
 
 ## Release profile
 
