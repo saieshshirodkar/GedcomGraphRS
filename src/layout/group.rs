@@ -190,7 +190,7 @@ impl Animator {
                 let a = list.iter().position(|n| *n == s).unwrap_or(0);
                 let b = list.iter().position(|n| *n == e).unwrap_or(a);
                 if a < b {
-                    for n in &list[a..b] {
+                    for n in list.get(a..b).unwrap_or(&[]) {
                         w += self.node_width(*n) + HORIZONTAL_SPACE;
                     }
                 }

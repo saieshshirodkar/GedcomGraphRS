@@ -94,7 +94,9 @@ pub(crate) fn draw_cards(
     family: &'static str,
 ) {
     for pid in 0..graph.anim.person_count() as u32 {
-        let p = &graph.anim.persons[pid as usize];
+        let Some(p) = graph.anim.persons.get(pid as usize) else {
+            continue;
+        };
         let x = sc.si(p.base.x) as f32 + ox;
         let y = sc.si(p.base.y) as f32 + oy;
         let w = sc.si(p.base.w) as f32;

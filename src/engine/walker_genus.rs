@@ -143,13 +143,14 @@ impl Graph {
         let mut straight = true;
         if families.len() > 1 {
             if side == Side::Left {
-                let last = families[families.len() - 1].0;
-                let spouses = self.spouses(last, Option::None);
-                if spouses.get(1).copied() == Some(PersonId(person)) {
-                    straight = false;
+                if let Some(last) = families.last().map(|f| f.0) {
+                    let spouses = self.spouses(last, Option::None);
+                    if spouses.get(1).copied() == Some(PersonId(person)) {
+                        straight = false;
+                    }
                 }
-            } else {
-                let spouses = self.spouses(families[0].0, Option::None);
+            } else if let Some(first) = families.first().map(|f| f.0) {
+                let spouses = self.spouses(first, Option::None);
                 if spouses.first().copied() == Some(PersonId(person)) {
                     straight = false;
                 }

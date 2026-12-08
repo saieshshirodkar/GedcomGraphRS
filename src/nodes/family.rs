@@ -43,8 +43,9 @@ impl BondData {
         if let Some(d) = &self.marriage_date {
             if let Some(i) = d.rfind(' ')
                 && i > 0
+                && let Some(tail) = d.get(i..)
             {
-                return d[i..].to_string();
+                return tail.to_string();
             }
             return d.clone();
         }

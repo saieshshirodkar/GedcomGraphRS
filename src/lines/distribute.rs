@@ -46,7 +46,9 @@ impl Animator {
             while row_num >= rows.len() {
                 rows.push(LineRowScratch::default());
             }
-            let row = &mut rows[row_num];
+            let Some(row) = rows.get_mut(row_num) else {
+                continue;
+            };
             if row.buckets.is_empty() || l.left() > row.restart_x + maxb {
                 row.restart_x = l.left();
                 row.buckets.push(Vec::new());

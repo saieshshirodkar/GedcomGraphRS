@@ -61,15 +61,18 @@ impl Animator {
             return;
         }
         if generation == -1 {
-            let central = self.unions.get(unions[0] as usize).and_then(|u| u.ancestor);
+            let central = unions
+                .first()
+                .and_then(|u| self.unions.get(*u as usize))
+                .and_then(|u| u.ancestor);
             if let Some(r) = self.union_rows.get_mut(row) {
                 r.central = central;
             }
             return;
         }
-        let mid = self
-            .unions
-            .get(unions[unions.len() / 2] as usize)
+        let mid = unions
+            .get(unions.len() / 2)
+            .and_then(|u| self.unions.get(*u as usize))
             .map(|u| u.list.clone())
             .unwrap_or_default();
         let central = mid.get(mid.len() / 2).copied();

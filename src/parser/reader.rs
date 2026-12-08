@@ -16,16 +16,15 @@ pub(crate) struct Arena {
 pub(crate) const VOID: &str = "VOID";
 
 pub(crate) fn strip_ats(s: &str) -> &str {
-    let b = s.as_bytes();
     let mut start = 0usize;
-    let mut end = b.len();
-    if end > 0 && b[0] == b'@' {
+    let mut end = s.len();
+    if s.as_bytes().first() == Some(&b'@') {
         start = 1;
     }
-    if end > start && b[end - 1] == b'@' {
+    if end > start && s.as_bytes().get(end - 1) == Some(&b'@') {
         end -= 1;
     }
-    &s[start..end]
+    s.get(start..end).unwrap_or(s)
 }
 
 pub(crate) fn resolve_pointer(value: &str) -> Option<&str> {
@@ -48,8 +47,10 @@ pub(crate) fn parse_line(line: &str) -> Option<(i32, String, String, String)> {
     let level: i32 = level_txt.parse().ok()?;
     if let Some(stripped) = rest.strip_prefix('@') {
         if let Some(end) = stripped.find('@') {
-            let xref = rest[..end + 2].to_string();
-            let tail = rest[end + 2..].trim().to_string();
+            let xref = rest.get(..end + 2)?;
+            let tail = rest.get(end + 2..)?;
+            let xref = xref.to_string();
+            let tail = tail.trim().to_string();
             let mut tp = tail.splitn(2, char::is_whitespace);
             let tag = tp.next().unwrap_or_default().to_string();
             let value = tp.next().unwrap_or_default().to_string();
@@ -74,7 +75,7 @@ fn fold(arena: &mut Arena, level: i32, tag: &str, value: &str) -> bool {
     let Some(prev) = arena.nodes.len().checked_sub(1) else {
         return false;
     };
-    if !arena.kids[prev].is_empty() {
+    if arena.kids.get(prev).is_none_or(|k| !k.is_empty()) {
         return false;
     }
     let Some(prev_level) = arena.levels.get(prev) else {
@@ -85,7 +86,9 @@ fn fold(arena: &mut Arena, level: i32, tag: &str, value: &str) -> bool {
     }
     let piece = undouble_at(value);
     let sep = if tag == "CONT" { "\n" } else { "" };
-    let node = &mut arena.nodes[prev];
+    let Some(node) = arena.nodes.get_mut(prev) else {
+        return false;
+    };
     node.value.push_str(sep);
     node.value.push_str(piece);
     true
@@ -115,8 +118,10 @@ pub(crate) fn build_arena(text: &str) -> Arena {
             }
             stack.pop();
         }
-        if let Some((_, parent)) = stack.last().copied() {
-            arena.kids[parent].push(idx);
+        if let Some((_, parent)) = stack.last().copied()
+            && let Some(kids) = arena.kids.get_mut(parent)
+        {
+            kids.push(idx);
         } else {
             arena.roots.push(idx);
         }
@@ -126,8 +131,8 @@ pub(crate) fn build_arena(text: &str) -> Arena {
 }
 
 pub(crate) fn child_date(arena: &Arena, node: usize) -> Option<String> {
-    for c in &arena.kids[node] {
-        let n = &arena.nodes[*c];
+    for c in arena.kids.get(node)? {
+        let n = arena.nodes.get(*c)?;
         if n.tag == "DATE" && !n.value.is_empty() {
             return Some(n.value.clone());
         }
@@ -136,8 +141,8 @@ pub(crate) fn child_date(arena: &Arena, node: usize) -> Option<String> {
 }
 
 pub(crate) fn child_place(arena: &Arena, node: usize) -> Option<String> {
-    for c in &arena.kids[node] {
-        let n = &arena.nodes[*c];
+    for c in arena.kids.get(node)? {
+        let n = arena.nodes.get(*c)?;
         if n.tag == "PLAC" && !n.value.is_empty() {
             return Some(n.value.clone());
         }
@@ -146,8 +151,8 @@ pub(crate) fn child_place(arena: &Arena, node: usize) -> Option<String> {
 }
 
 pub(crate) fn child_text(arena: &Arena, node: usize, tag: &str) -> Option<String> {
-    for c in &arena.kids[node] {
-        let n = &arena.nodes[*c];
+    for c in arena.kids.get(node)? {
+        let n = arena.nodes.get(*c)?;
         if n.tag == tag && !n.value.is_empty() {
             return Some(n.value.clone());
         }

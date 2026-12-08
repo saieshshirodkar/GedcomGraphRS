@@ -65,9 +65,7 @@ impl Animator {
 
     pub(crate) fn union_place_origins_ascending(&mut self, uid: u32) {
         let origins = self.union_origins(uid);
-        if origins.len() > 1 {
-            let a = origins[0];
-            let b = origins[1];
+        if let (Some(a), Some(b)) = (origins.first().copied(), origins.get(1).copied()) {
             let (au, bu) = (self.node_union(a), self.node_union(b));
             if let (Some(x), Some(y)) = (au, bu) {
                 self.union_update_x(x);

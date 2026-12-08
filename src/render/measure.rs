@@ -6,7 +6,9 @@ use crate::render::theme::Scale;
 pub fn measure_all(graph: &mut Graph, fonts: &Fonts, sc: &Scale) {
     let ids: Vec<u32> = (0..graph.anim.person_count() as u32).collect();
     for pid in ids {
-        let p = &graph.anim.persons[pid as usize];
+        let Some(p) = graph.anim.persons.get(pid as usize) else {
+            continue;
+        };
         let (mini, amount, person, duplicate) = (p.base.mini, p.amount, p.person, p.duplicate);
         if mini {
             let txt = if amount > 100 {

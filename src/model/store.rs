@@ -10,17 +10,17 @@ impl GedcomData {
         let np = u32::try_from(self.persons.len()).unwrap_or(u32::MAX);
         let mut po: Vec<u32> = (0..np).collect();
         po.sort_by(|a, b| {
-            self.persons[*a as usize]
-                .id
-                .cmp(&self.persons[*b as usize].id)
+            let aid = self.persons.get(*a as usize).map(|p| p.id.as_str());
+            let bid = self.persons.get(*b as usize).map(|p| p.id.as_str());
+            aid.cmp(&bid)
         });
         self.person_order = po;
         let nf = u32::try_from(self.families.len()).unwrap_or(u32::MAX);
         let mut fo: Vec<u32> = (0..nf).collect();
         fo.sort_by(|a, b| {
-            self.families[*a as usize]
-                .id
-                .cmp(&self.families[*b as usize].id)
+            let aid = self.families.get(*a as usize).map(|f| f.id.as_str());
+            let bid = self.families.get(*b as usize).map(|f| f.id.as_str());
+            aid.cmp(&bid)
         });
         self.family_order = fo;
         self.sort_children();
@@ -28,9 +28,14 @@ impl GedcomData {
 
     pub fn sort_children(&mut self) {
         for i in 0..self.families.len() {
-            let mut kids = std::mem::take(&mut self.families[i].children);
+            let Some(family) = self.families.get_mut(i) else {
+                continue;
+            };
+            let mut kids = std::mem::take(&mut family.children);
             kids.sort_by_key(|a| kid_key(self, *a));
-            self.families[i].children = kids;
+            if let Some(family) = self.families.get_mut(i) {
+                family.children = kids;
+            }
         }
     }
 
@@ -84,7 +89,7 @@ fn search<'a>(order: &[u32], id: &str, key: impl Fn(usize) -> Option<&'a str>) -
     let mut hi = order.len();
     while lo < hi {
         let mid = lo + (hi - lo) / 2;
-        let idx = order[mid] as usize;
+        let idx = order.get(mid).copied()? as usize;
         let cur = key(idx)?;
         if cur == id {
             return Some(idx);

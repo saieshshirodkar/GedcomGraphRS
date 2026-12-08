@@ -41,27 +41,40 @@ pub(crate) fn font_face_style(fonts: &Fonts) -> Option<String> {
     Some(s)
 }
 
+fn b64(out: &mut String, v: u32) {
+    if let Some(c) = B64.get(v as usize) {
+        out.push(char::from(*c));
+    }
+}
+
 pub(crate) fn push_base64(out: &mut String, data: &[u8]) {
     let mut i = 0usize;
     while i + 3 <= data.len() {
-        let n = ((data[i] as u32) << 16) | ((data[i + 1] as u32) << 8) | data[i + 2] as u32;
+        let (Some(a), Some(b), Some(c)) = (data.get(i), data.get(i + 1), data.get(i + 2)) else {
+            break;
+        };
+        let n = ((*a as u32) << 16) | ((*b as u32) << 8) | *c as u32;
         for shift in [18, 12, 6, 0] {
-            out.push(char::from(B64[((n >> shift) & 63) as usize]));
+            b64(out, (n >> shift) & 63);
         }
         i += 3;
     }
     match data.len() - i {
         1 => {
-            let n = (data[i] as u32) << 16;
-            out.push(char::from(B64[((n >> 18) & 63) as usize]));
-            out.push(char::from(B64[((n >> 12) & 63) as usize]));
+            let Some(a) = data.get(i) else { return };
+            let n = (*a as u32) << 16;
+            b64(out, (n >> 18) & 63);
+            b64(out, (n >> 12) & 63);
             out.push_str("==");
         }
         2 => {
-            let n = ((data[i] as u32) << 16) | ((data[i + 1] as u32) << 8);
-            out.push(char::from(B64[((n >> 18) & 63) as usize]));
-            out.push(char::from(B64[((n >> 12) & 63) as usize]));
-            out.push(char::from(B64[((n >> 6) & 63) as usize]));
+            let (Some(a), Some(b)) = (data.get(i), data.get(i + 1)) else {
+                return;
+            };
+            let n = ((*a as u32) << 16) | ((*b as u32) << 8);
+            b64(out, (n >> 18) & 63);
+            b64(out, (n >> 12) & 63);
+            b64(out, (n >> 6) & 63);
             out.push('=');
         }
         _ => {}

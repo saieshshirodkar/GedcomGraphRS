@@ -47,7 +47,7 @@ impl Font {
         p = flags.next;
         let mut xs: Vec<f32> = Vec::with_capacity(total);
         let mut x = 0.0f32;
-        for f in &flags.bytes[..total] {
+        for f in flags.bytes.get(..total)? {
             if f & 0x02 != 0 {
                 let v = f32::from(self.byte_at(p, e)?);
                 p += 1;
@@ -60,7 +60,7 @@ impl Font {
         }
         let mut ys: Vec<f32> = Vec::with_capacity(total);
         let mut y = 0.0f32;
-        for f in &flags.bytes[..total] {
+        for f in flags.bytes.get(..total)? {
             if f & 0x04 != 0 {
                 let v = f32::from(self.byte_at(p, e)?);
                 p += 1;
@@ -77,7 +77,9 @@ impl Font {
         for end in ends {
             let mut c: Vec<(f32, f32, bool)> = Vec::new();
             for i in s..=end.min(last) {
-                c.push((xs[i], ys[i], flags.bytes[i] & 0x01 != 0));
+                if let (Some(x), Some(y), Some(on)) = (xs.get(i), ys.get(i), flags.bytes.get(i)) {
+                    c.push((*x, *y, *on & 0x01 != 0));
+                }
             }
             if !c.is_empty() {
                 contours.push(c);

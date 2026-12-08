@@ -34,12 +34,12 @@ impl Animator {
             let pos = members.iter().position(|n| *n == o).unwrap_or(0);
             let ox = self.node_x(o);
             let mut cursor = ox;
-            for n in members[..pos].iter().rev() {
+            for n in members.get(..pos).unwrap_or(&[]).iter().rev() {
                 cursor -= self.node_width(*n) + HORIZONTAL_SPACE;
                 self.set_node_x(*n, cursor);
             }
             cursor = ox + self.node_width(o) + HORIZONTAL_SPACE;
-            for n in &members[pos + 1..] {
+            for n in members.get(pos + 1..).unwrap_or(&[]) {
                 self.set_node_x(*n, cursor);
                 cursor += self.node_width(*n) + HORIZONTAL_SPACE;
             }

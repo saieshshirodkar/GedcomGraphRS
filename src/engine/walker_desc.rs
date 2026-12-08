@@ -31,7 +31,9 @@ impl Graph {
                 .unwrap_or(end);
         }
         let mut halves: Vec<PersonId> = Vec::new();
-        for f in families[start.min(families.len())..end.min(families.len())]
+        for f in families
+            .get(start.min(families.len())..end.min(families.len()))
+            .unwrap_or(&[])
             .iter()
             .copied()
         {

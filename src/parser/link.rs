@@ -8,11 +8,14 @@ use std::collections::HashMap;
 
 fn read_version(arena: &crate::parser::reader::Arena) -> (String, Dialect) {
     for r in &arena.roots {
-        if arena.nodes[*r].tag != "HEAD" {
+        if arena.nodes.get(*r).map(|n| n.tag.as_str()) != Some("HEAD") {
             continue;
         }
-        for c in &arena.kids[*r] {
-            if arena.nodes[*c].tag != "GEDC" {
+        let Some(kids) = arena.kids.get(*r) else {
+            continue;
+        };
+        for c in kids {
+            if arena.nodes.get(*c).map(|n| n.tag.as_str()) != Some("GEDC") {
                 continue;
             }
             if let Some(v) = child_text(arena, *c, "VERS") {
@@ -41,7 +44,9 @@ pub fn parse_gedcom(text: &str) -> GedcomData {
     let mut family_ids: HashMap<String, FamilyId> = HashMap::with_capacity(arena.roots.len());
     let mut shadowed: std::collections::HashSet<usize> = std::collections::HashSet::new();
     for r in &arena.roots {
-        let n = &arena.nodes[*r];
+        let Some(n) = arena.nodes.get(*r) else {
+            continue;
+        };
         if n.tag == "HEAD" || n.tag == "TRLR" {
             continue;
         }
@@ -70,7 +75,9 @@ pub fn parse_gedcom(text: &str) -> GedcomData {
         }
     }
     for r in &arena.roots {
-        let n = &arena.nodes[*r];
+        let Some(n) = arena.nodes.get(*r) else {
+            continue;
+        };
         if n.tag == "INDI" && !n.xref.is_empty() {
             if shadowed.contains(r) {
                 continue;
@@ -79,11 +86,20 @@ pub fn parse_gedcom(text: &str) -> GedcomData {
             let Some(pi) = person_ids.get(id).copied() else {
                 continue;
             };
-            for c in &arena.kids[*r] {
-                let kid = &arena.nodes[*c];
+            let Some(kids) = arena.kids.get(*r) else {
+                continue;
+            };
+            for c in kids {
+                let Some(kid) = arena.nodes.get(*c) else {
+                    continue;
+                };
                 match kid.tag.as_str() {
                     "NAME" => {
-                        let pieces: Vec<NamePiece> = arena.kids[*c]
+                        let pieces: Vec<NamePiece> = arena
+                            .kids
+                            .get(*c)
+                            .map(|k| k.as_slice())
+                            .unwrap_or_default()
                             .iter()
                             .filter_map(|gc| arena.nodes.get(*gc))
                             .filter(|gc| {
@@ -167,8 +183,13 @@ pub fn parse_gedcom(text: &str) -> GedcomData {
             let Some(fi) = family_ids.get(id).copied() else {
                 continue;
             };
-            for c in &arena.kids[*r] {
-                let kid = &arena.nodes[*c];
+            let Some(kids) = arena.kids.get(*r) else {
+                continue;
+            };
+            for c in kids {
+                let Some(kid) = arena.nodes.get(*c) else {
+                    continue;
+                };
                 match kid.tag.as_str() {
                     "HUSB" => {
                         let Some(pid) = resolve_pointer(&kid.value) else {
@@ -230,7 +251,9 @@ pub fn parse_gedcom(text: &str) -> GedcomData {
     }
     for i in 0..ged.persons.len() {
         let pid = PersonId(u32::try_from(i).unwrap_or(u32::MAX));
-        let fams = ged.persons[i].spouse_fams.clone();
+        let Some(fams) = ged.persons.get(i).map(|p| p.spouse_fams.clone()) else {
+            continue;
+        };
         for fam in fams {
             ged.link_spouse(fam, pid);
         }

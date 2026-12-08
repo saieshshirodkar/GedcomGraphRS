@@ -4,8 +4,9 @@ use crate::engine::animator::Animator;
 impl Animator {
     pub(crate) fn union_align_between_origins(&mut self, uid: u32) -> f32 {
         let origins = self.union_origins(uid);
-        if origins.len() > 1 {
-            let (a, b) = (origins[0], origins[1]);
+        if origins.len() > 1
+            && let (Some(a), Some(b)) = (origins.first().copied(), origins.get(1).copied())
+        {
             let ax = self.node_center_x(a);
             let bx = self.node_center_x(b);
             self.union_update_x(uid);
@@ -52,7 +53,11 @@ impl Animator {
                 self.set_node_x(o, yc - rel);
             }
         }
-        if let Some(first_origin) = self.groups.get(youths[0] as usize).and_then(|g| g.origin) {
+        if let Some(first_origin) = youths
+            .first()
+            .and_then(|y| self.groups.get(*y as usize))
+            .and_then(|g| g.origin)
+        {
             let mut node = first_origin;
             while let Some(p) = self.node_prev(node) {
                 if self.node_union(p) != Some(uid) {
@@ -64,7 +69,9 @@ impl Animator {
             }
         }
         for w in youths.windows(2) {
-            let (left_y, right_y) = (w[0], w[1]);
+            let (Some(left_y), Some(right_y)) = (w.first().copied(), w.get(1).copied()) else {
+                continue;
+            };
             let (lo, ro) = (
                 self.groups.get(left_y as usize).and_then(|g| g.origin),
                 self.groups.get(right_y as usize).and_then(|g| g.origin),

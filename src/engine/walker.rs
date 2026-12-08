@@ -19,7 +19,7 @@ impl Graph {
             if self.which_family >= parent_families.len() {
                 self.which_family = parent_families.len() - 1;
             }
-            let parent_family = parent_families[self.which_family].0;
+            let parent_family = parent_families.get(self.which_family).map_or(0, |p| p.0);
             let parent_mini = self.ancestor_generations == 0;
             let parent_kind = if parent_mini {
                 Card::Ancestry

@@ -16,23 +16,29 @@ const MODIFIERS: &[&str] = &["ABT", "CAL", "EST", "AFT", "BEF", "TO", "AND"];
 
 fn one_date(toks: &[&str]) -> Option<i32> {
     let mut start = 0usize;
-    while start < toks.len() && is_calendar(toks[start]) {
+    while let Some(tok) = toks.get(start) {
+        if !is_calendar(tok) {
+            break;
+        }
         start += 1;
     }
     let mut end = toks.len();
     let mut bce = false;
-    if end > start && is_epoch(toks[end - 1]) {
-        bce = toks[end - 1] == "BCE";
+    if end > start
+        && let Some(last) = toks.get(end - 1)
+        && is_epoch(last)
+    {
+        bce = *last == "BCE";
         end -= 1;
     }
-    let year = toks[start..end].iter().rev().find(|w| is_digits(w))?;
+    let year = toks.get(start..end)?.iter().rev().find(|w| is_digits(w))?;
     let n: i32 = year.parse().ok()?;
     Some(if bce { -n } else { n })
 }
 
 fn after_modifier<'a>(all: &'a [&'a str], key: &str) -> Option<&'a [&'a str]> {
     let i = all.iter().position(|t| *t == key)?;
-    Some(&all[i + 1..])
+    all.get(i + 1..)
 }
 
 pub(crate) fn estimate_year(raw: &str) -> Option<i32> {
@@ -44,14 +50,14 @@ pub(crate) fn estimate_year(raw: &str) -> Option<i32> {
         let Some(i) = rest.iter().position(|t| *t == "AND") else {
             return one_date(rest);
         };
-        let first = one_date(&rest[..i])?;
-        let last = one_date(&rest[i + 1..])?;
+        let first = one_date(rest.get(..i)?)?;
+        let last = one_date(rest.get(i + 1..)?)?;
         let mid = (i64::from(first) + i64::from(last)) / 2;
         return Some(i32::try_from(mid).unwrap_or(first));
     }
     if let Some(rest) = after_modifier(&all, "FROM") {
         let end = rest.iter().position(|t| *t == "TO").unwrap_or(rest.len());
-        return one_date(&rest[..end]);
+        return one_date(rest.get(..end)?);
     }
     for m in MODIFIERS {
         if let Some(rest) = after_modifier(&all, m) {

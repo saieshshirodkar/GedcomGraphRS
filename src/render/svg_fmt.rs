@@ -1,18 +1,20 @@
 use std::fmt::Write as _;
 
 pub(crate) fn push_u64(s: &mut String, mut n: u64) {
-    let mut buf = [0u8; 20];
+    let mut buf = [b'0'; 20];
     let mut i = buf.len();
     loop {
         i -= 1;
-        buf[i] = b'0' + (n % 10) as u8;
+        if let Some(slot) = buf.get_mut(i) {
+            *slot = b'0' + (n % 10) as u8;
+        }
         n /= 10;
         if n == 0 {
             break;
         }
     }
     s.reserve(20 - i);
-    for b in &buf[i..] {
+    for b in buf.get(i..).unwrap_or_default() {
         s.push(char::from(*b));
     }
 }

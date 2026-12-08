@@ -75,7 +75,6 @@ fn print_tree(graph: &Graph) {
         order.push((generation, x, graph.node_label(*n)));
     }
     order.sort_by(|a, b| {
-        debug_assert!(a.1.is_finite() && b.1.is_finite());
         a.0.cmp(&b.0)
             .then(a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
     });

@@ -6,9 +6,9 @@ pub fn given_name(display: &str) -> String {
     let slash = value.find('/');
     let last = value.rfind('/');
     let given = match (slash, last) {
-        (Some(0), Some(1)) if value.len() > 2 => &value[2..],
-        (Some(0), Some(e)) if e > 1 => &value[1..e],
-        (Some(s), _) if s > 0 => &value[..s],
+        (Some(0), Some(1)) if value.len() > 2 => value.get(2..).unwrap_or(value),
+        (Some(0), Some(e)) if e > 1 => value.get(1..e).unwrap_or(value),
+        (Some(s), _) if s > 0 => value.get(..s).unwrap_or(value),
         _ => value,
     };
     let t = given.trim().to_string();
