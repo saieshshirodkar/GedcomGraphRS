@@ -26,11 +26,11 @@ Stock Cargo commands work too, and CI uses them.
 ```sh
 forge build
 forge test --fast
-forge clippy --all-targets -- -D warnings
+forge lint
 forge fmt --check
 ```
 
-`forge clean` clears `target/` when you are done. The shared Forge store lives in `~/.forge/store` and survives a clean.
+Warnings are denied by `.cargo/config.toml`, so `forge lint` needs no extra flags. `forge clean` clears `target/` when you are done. The shared Forge store lives in `~/.forge/store` and survives a clean.
 
 ## Library
 

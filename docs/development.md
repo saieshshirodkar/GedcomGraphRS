@@ -9,11 +9,11 @@ export PATH="$HOME/.forge/bin:$PATH"
 forge doctor
 forge build
 forge test --fast
-forge clippy --all-targets -- -D warnings
+forge lint
 forge fmt --check
 ```
 
-All checks must pass. If Forge pins a toolchain without clippy, install the component for that toolchain, for example `rustup component add clippy --toolchain 1.100.1`. Warnings get fixed at the cause, never silenced with `allow`.
+All checks must pass. `.cargo/config.toml` sets `build.warnings = "deny"`, so any warning fails the build without extra command line flags. `clippy.toml` allows `unwrap` and `expect` in tests only. If Forge pins a toolchain without clippy, install the component for that toolchain, for example `rustup component add clippy --toolchain 1.100.1`. Warnings get fixed at the cause, never silenced with `allow`.
 
 `forge test --fast` runs 298 tests, each in its own process. The suite covers unit tests inside `src`, synthetic family builders in `tests/`, and full runs over `example.ged` and `demo.ged`. `tests/common/mod.rs` holds a helper test that is compiled into every integration binary, which is why the run count is higher than the number of `#[test]` attributes.
 

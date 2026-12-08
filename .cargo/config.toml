@@ -1,2 +1,5 @@
 [alias]
-lint = "clippy --all-targets -- -D warnings"
+lint = "clippy --all-targets"
+
+[build]
+warnings = "deny"

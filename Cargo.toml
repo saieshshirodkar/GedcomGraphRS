@@ -26,8 +26,5 @@ unsafe_code = "deny"
 
 [lints.clippy]
 all = "warn"
-correctness = "deny"
-suspicious = "warn"
-style = "warn"
-complexity = "warn"
-perf = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
