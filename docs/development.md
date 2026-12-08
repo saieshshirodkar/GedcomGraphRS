@@ -32,9 +32,10 @@ Pass one `--object` per binary in `target/debug/deps`. `src/main.rs` shows zero 
 
 ## Release profile
 
-`Cargo.toml` optimises for speed: `opt-level = 3`, fat LTO, one codegen unit, `panic = "abort"`, and stripped symbols.
+`Cargo.toml` optimises for size: `opt-level = "z"`, fat LTO, one codegen unit, `panic = "abort"`, `strip = "symbols"`, no incremental cache. The [Cargo profile reference](https://doc.rust-lang.org/stable/cargo/reference/profiles.html) notes that `"s"` and `"z"` are not always smaller, so both were measured on this crate. With Forge, `"z"` produced 594,688 bytes against 623,136 bytes for `"s"`. The stock Cargo and LLVM build produced 508,768 bytes against Forge's 594,688 bytes. [Forge's published benchmarks](https://github.com/0xtlt/forge/blob/main/docs/benchmarks.md) report smaller binaries on their workloads, but this crate is smaller with Cargo. Use Cargo for the smallest artifact; Forge stays faster for repeat builds. See [min-sized-rust](https://github.com/johnthagen/min-sized-rust) for further techniques.
 
 ```sh
+cargo build --release
 forge build --release
 ```
 

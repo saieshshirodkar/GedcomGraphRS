@@ -41,3 +41,5 @@ docs/       this document set
 ```
 
 `example.ged` is the 56 person, 7 generation fixture used above. `demo.ged` is a smaller fixture.
+
+The layout is a Rust port of an original Java implementation by [michelesalvador](https://github.com/michelesalvador). See [GedcomGraph](https://github.com/michelesalvador/GedcomGraph), [GedcomGraph-Canvas](https://github.com/michelesalvador/GedcomGraph-Canvas), and [FamilyGem](https://github.com/michelesalvador/FamilyGem).

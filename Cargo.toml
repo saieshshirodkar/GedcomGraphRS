@@ -15,16 +15,18 @@ name = "gedcomgraph"
 path = "src/main.rs"
 
 [profile.release]
-opt-level = 3
+opt-level = "z"
 lto = "fat"
 codegen-units = 1
 panic = "abort"
-strip = true
+strip = "symbols"
+incremental = false
 
 [lints.rust]
-unsafe_code = "deny"
+unsafe_code = "forbid"
 
 [lints.clippy]
 all = "warn"
 unwrap_used = "warn"
 expect_used = "warn"
+panic = "warn"
