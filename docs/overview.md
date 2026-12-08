@@ -1,45 +1,43 @@
-# gedcomgraph
+# Overview
 
-A family tree layout engine in Rust, ported from an original Java implementation by way of a TypeScript version. You give it a GEDCOM file and a starting person. It figures out which relatives to show, lays them out in generations, and writes an SVG that looks like the FamilyGem dark theme.
+GedcomGraphRS turns a GEDCOM file and a starting person into a family tree SVG. It is a Rust port of an original Java implementation by way of a TypeScript version, and it uses the standard library alone.
 
-There are no dependencies. The standard library is all it uses.
+The engine walks relatives from the starting person, groups them by generation, places them with a bounded overlap pass, and hands the result to a renderer that emits SVG. The renderer reads TrueType fonts from the system at run time and embeds the regular face in the output.
 
 ## Run it
 
 ```sh
-cargo run -- example.ged output.svg 4 I3
+export PATH="$HOME/.forge/bin:$PATH"
+forge run -- example.ged output.svg 4 I3
 ```
 
-That reads `example.ged`, starts from person `I3`, and writes `output.svg` at scale 4. The arguments after the input file are the output path, the scale, and the starting person id. Scale defaults to 4. If you skip the starting person, the program picks the first person who has both parents and a spouse.
+That reads `example.ged`, starts from `I3`, and writes `output.svg` at scale 4. Arguments after the input file are the output path, the scale, and the starting person id. Without a person id the program picks the first person who has both a parent family and a spouse family. Without an output file it prints a text summary instead.
 
-Leave off the output file and you get a text summary instead:
+## Where to go next
 
-```sh
-cargo run -- example.ged
-```
+| Question | Document |
+| -------- | -------- |
+| What flags and render settings exist? | [usage.md](usage.md) |
+| How does data flow from GEDCOM to SVG? | [architecture.md](architecture.md) |
+| Which GEDCOM tags are read? | [gedcom.md](gedcom.md) |
+| How do I build, test, and lint? | [development.md](development.md) |
+| What lives in each source folder? | [../src/README.md](../src/README.md) |
 
-## Layout
-
-- `docs/usage.md` explains the CLI and every rendering option.
-- `docs/architecture.md` maps the source tree and the layout pipeline.
-- `docs/gedcom.md` lists which GEDCOM tags the parser reads.
-- `docs/development.md` covers building, testing, linting, and coverage.
-
-## Repo layout
+The source tree is split by responsibility, and every folder has its own README.
 
 ```text
 src/
-  config/    card, match, branch, side, gender enums and spacing constants
-  model/     GEDCOM data model and kinship helpers
-  parser/    GEDCOM text parser
-  core/      node ids, shared node state, placement primitives
-  nodes/     person and family nodes
-  layout/    groups, unions, rows
-  lines/     connector line segments
-  engine/    graph facade, tree walker, layout animator
-  render/    TTF text, SVG output
-tests/       integration suites plus shared builders
-docs/        you are here
-example.ged  56-person tree across 7 generations used by the examples
-output.svg   rendered output for example.ged
+  config/   shared enums and spacing constants
+  core/     node id and shared node state
+  model/    GEDCOM records, stores, kinship helpers, person flags
+  parser/   GEDCOM lines into records
+  nodes/    instantiated person and family nodes
+  layout/   groups, unions, and generation rows
+  lines/    connector segments and bucketing
+  engine/   graph facade, walkers, animator state, placement
+  render/   font reading, text measurement, SVG output
+tests/      integration suites and shared builders
+docs/       this document set
 ```
+
+`example.ged` is the 56 person, 7 generation fixture used above. `demo.ged` is a smaller fixture.

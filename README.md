@@ -4,27 +4,33 @@ Give it a GEDCOM file and it draws your family tree as an SVG. Pick anyone to st
 
 <img src="output.svg" width="800">
 
-## Usage
+## Quick start
 
-**SVG renderer:**
+Forge wraps Cargo and swaps LLVM for its own code generation backend. Add it to `PATH` once per shell, then run the CLI:
 
-```bash
-cargo run -- example.ged output.svg 4 I3
+```sh
+export PATH="$HOME/.forge/bin:$PATH"
+forge run -- example.ged output.svg 4 I3
 ```
 
-Args after the input file are the output path, the pixel scale (default 4), and the starting person id (default auto-picked). Leave off the output file for a text summary instead:
+Arguments after the input file are the output path, the pixel scale, and the starting person id. Scale defaults to 4. Leave off the output file to print a text summary:
 
-```bash
-cargo run -- example.ged
+```sh
+forge run -- example.ged
 ```
 
-**Tests:**
+Stock Cargo commands work too, and CI uses them.
 
-```bash
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo fmt --check
+## Checks
+
+```sh
+forge build
+forge test --fast
+forge clippy --all-targets -- -D warnings
+forge fmt --check
 ```
+
+`forge clean` clears `target/` when you are done. The shared Forge store lives in `~/.forge/store` and survives a clean.
 
 ## Library
 
@@ -38,12 +44,16 @@ graph.place_nodes();
 let svg = render_svg(&graph, &fonts, &scale, ox, oy, w, h);
 ```
 
-No dependencies - standard library only. TrueType fonts load from the system at render time. `example.ged` is a 56-person tree across 7 generations; `demo.ged` is a smaller fixture.
+No dependencies, standard library only. TrueType fonts load from the system at render time. `example.ged` is a 56 person tree across 7 generations; `demo.ged` is a smaller fixture.
+
+## Documentation
+
+Start with [the overview](docs/overview.md). The reference set covers [CLI and rendering options](docs/usage.md), [the layout pipeline](docs/architecture.md), [GEDCOM support](docs/gedcom.md), and [development](docs/development.md). Source module notes start at [src/README.md](src/README.md).
 
 ## Credits
 
-Original Java implementation by [michelesalvador](https://github.com/michelesalvador) - see [GedcomGraph](https://github.com/michelesalvador/GedcomGraph), [GedcomGraph-Canvas](https://github.com/michelesalvador/GedcomGraph-Canvas), and [FamilyGem](https://github.com/michelesalvador/FamilyGem).
+Original Java implementation by [michelesalvador](https://github.com/michelesalvador). See [GedcomGraph](https://github.com/michelesalvador/GedcomGraph), [GedcomGraph-Canvas](https://github.com/michelesalvador/GedcomGraph-Canvas), and [FamilyGem](https://github.com/michelesalvador/FamilyGem).
 
 ## License
 
-MIT - do whatever you want, see the repo license.
+MIT. See [LICENSE](LICENSE).
