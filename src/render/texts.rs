@@ -1,5 +1,5 @@
+use crate::model::flags::person_restricted;
 use crate::model::gedcom::GedcomData;
-use crate::model::helpers::person_restricted;
 
 pub fn given_name(display: &str) -> String {
     let value = display.trim();

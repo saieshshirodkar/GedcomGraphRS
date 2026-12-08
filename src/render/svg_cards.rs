@@ -1,8 +1,8 @@
 use crate::engine::graph::Graph;
-use crate::model::helpers::{person_is_dead, person_restricted};
+use crate::model::flags::{person_is_dead, person_restricted};
 use crate::render::font_draw::{Fonts, Style};
-use crate::render::svg::{Ink, border_of, push_text_el, trunc};
 use crate::render::svg_fmt::{push_alpha, push_fx1, push_hex};
+use crate::render::svg_text::{Ink, border_of, push_text_el, trunc};
 use crate::render::texts::{date_lines, name_lines, titles_of};
 use crate::render::theme::{
     COLOR_BACK_ELEMENT, COLOR_PARTNER, COLOR_RIBBON_BLACK, COLOR_RIBBON_WHITE, COLOR_TEXT,

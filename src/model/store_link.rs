@@ -1,6 +1,6 @@
 use super::gedcom::{FamilyId, GedcomData, PersonId};
 use crate::config::Gender;
-use crate::model::helpers::person_gender;
+use crate::model::flags::person_gender;
 
 impl GedcomData {
     pub fn link_spouses(&mut self, family: FamilyId, husbands: &[PersonId], wives: &[PersonId]) {

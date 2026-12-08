@@ -2,8 +2,8 @@ use crate::config::{Card, Match, Side};
 use crate::core::node_base::NodeId;
 use crate::engine::graph::Graph;
 use crate::layout::rows::Genus;
+use crate::model::flags::person_is_female;
 use crate::model::gedcom::PersonId;
-use crate::model::helpers::person_is_female;
 
 impl Graph {
     pub(crate) fn find_ancestor_genus(&mut self, person_node: u32, group: u32, side: Side) {

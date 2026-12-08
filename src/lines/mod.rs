@@ -1,4 +1,5 @@
 pub mod back_line;
+pub mod distribute;
 pub mod duplicate;
 pub mod segments;
 pub mod update;

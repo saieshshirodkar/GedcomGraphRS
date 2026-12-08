@@ -1,7 +1,7 @@
 use crate::config::{Branch, Card, Side};
 use crate::core::node_base::NodeId;
 use crate::engine::graph::Graph;
-use crate::model::helpers::person_is_female;
+use crate::model::flags::person_is_female;
 
 impl Graph {
     pub(crate) fn find_ancestors(

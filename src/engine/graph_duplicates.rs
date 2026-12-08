@@ -1,32 +1,7 @@
 use crate::engine::graph::Graph;
 use crate::lines::duplicate::DupLine;
-use crate::model::gedcom::PersonId;
-use crate::model::kin::spouses_of;
 
 impl Graph {
-    pub fn spouses(&self, family: u32, excluded: Option<u32>) -> Vec<PersonId> {
-        spouses_of(&self.gedcom, family, excluded.map(PersonId))
-    }
-
-    pub fn are_siblings(&self, first: Option<u32>, second: Option<u32>) -> bool {
-        if let (Some(a), Some(b)) = (first, second) {
-            let fa = self
-                .gedcom
-                .person(a)
-                .map(|p| p.parent_fams.clone())
-                .unwrap_or_default();
-            let fb = self
-                .gedcom
-                .person(b)
-                .map(|p| p.parent_fams.clone())
-                .unwrap_or_default();
-            if let (Some(x), Some(y)) = (fa.last(), fb.last()) {
-                return x == y && !fa.is_empty() && !fb.is_empty();
-            }
-        }
-        false
-    }
-
     pub(crate) fn check_for_duplicate(&mut self, pid: u32, spouse_family: Option<u32>) {
         let (mini, person, generation) = self
             .anim

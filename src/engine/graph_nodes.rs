@@ -1,8 +1,8 @@
 use crate::config::{Card, Match, Side};
 use crate::core::node_base::NodeId;
 use crate::engine::graph::Graph;
+use crate::model::flags::person_is_dead;
 use crate::model::gedcom::FamilyId;
-use crate::model::helpers::person_is_dead;
 use crate::model::kin::{count_ancestors, count_descendants, family_marriage_date, spouses_of};
 use crate::nodes::family::{BondData, FamilyNodeData};
 use crate::nodes::person::PersonNodeData;

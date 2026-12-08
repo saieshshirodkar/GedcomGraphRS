@@ -2,7 +2,7 @@ mod common;
 
 use common::{all_finite, run};
 use gedcomgraph::GedcomData;
-use gedcomgraph::model::helpers::{family_restricted, person_restricted};
+use gedcomgraph::model::flags::{family_restricted, person_restricted};
 use gedcomgraph::parse_gedcom;
 
 fn restricted_fixture() -> GedcomData {
